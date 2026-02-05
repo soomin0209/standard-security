@@ -1,6 +1,7 @@
 package com.example.standardsecurity.controller;
 
-import org.springframework.security.core.Authentication;
+import com.example.standardsecurity.security.CustomUserDetails;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RestController;
 
@@ -13,8 +14,8 @@ public class SimpleController {
     }
 
     @GetMapping("/private")
-    public String privateApi(Authentication authentication) {
-        String userEmail = (String) authentication.getPrincipal();
+    public String privateApi(@AuthenticationPrincipal CustomUserDetails userDetails) {
+        String userEmail = userDetails.getUsername();
         return "hello userEmail=" + userEmail;
     }
 }

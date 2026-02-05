@@ -2,6 +2,8 @@ package com.example.standardsecurity.config;
 
 import com.example.standardsecurity.exception.CustomAccessDeniedHandler;
 import com.example.standardsecurity.exception.CustomAuthenticationEntryPoint;
+import com.example.standardsecurity.security.CustomUserDetails;
+import com.example.standardsecurity.security.CustomUserDetailsService;
 import com.example.standardsecurity.security.JwtAuthenticationFilter;
 import com.example.standardsecurity.security.JwtUtil;
 import lombok.RequiredArgsConstructor;
@@ -20,6 +22,7 @@ import org.springframework.security.web.authentication.UsernamePasswordAuthentic
 public class SecurityConfig {
 
     private final JwtUtil jwtUtil;
+    private final CustomUserDetailsService customUserDetailsService;
     private final CustomAuthenticationEntryPoint customAuthenticationEntryPoint;
     private final CustomAccessDeniedHandler customAccessDeniedHandler;
 
@@ -32,10 +35,10 @@ public class SecurityConfig {
                 .sessionManagement(session -> session
                         .sessionCreationPolicy(SessionCreationPolicy.STATELESS))
                 .authorizeHttpRequests(auth -> auth
-                        .requestMatchers("/login", "/join", "/").permitAll()
-                        .requestMatchers("/admin").hasRole("ADMIN")
+                        .requestMatchers("/public", "/auth/signup", "/auth/login", "/").permitAll()
+                        .requestMatchers("/private").hasRole("ADMIN")
                         .anyRequest().authenticated())
-                .addFilterBefore(new JwtAuthenticationFilter(jwtUtil),
+                .addFilterBefore(new JwtAuthenticationFilter(jwtUtil, customUserDetailsService),
                         UsernamePasswordAuthenticationFilter.class)
                 .exceptionHandling(ex -> ex
                         .authenticationEntryPoint(customAuthenticationEntryPoint)
